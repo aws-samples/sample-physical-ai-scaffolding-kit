@@ -4,7 +4,7 @@
 
 A generic infrastructure for building custom AMIs with EC2 Image Builder and launching workstations via Lambda. Define your own AMI by placing component YAMLs in a directory.
 
-The included `isaacsim6.0` / `isaacsim5.1` image definitions let you deploy NVIDIA Isaac Sim + DCV workstations out of the box.
+The included `isaacsim6.0` image definition lets you deploy an NVIDIA Isaac Sim + DCV workstation out of the box.
 
 ## Architecture
 
@@ -34,7 +34,6 @@ The included `isaacsim6.0` / `isaacsim5.1` image definitions let you deploy NVID
 | Image Name | Contents |
 |-----------|----------|
 | [`isaacsim6.0`](lib/imagebuilder/isaacsim6.0/) | Isaac Sim 6.0.1 + Isaac Lab v3.0.0-beta2.patch1 + DCV + ROS2 Jazzy |
-| [`isaacsim5.1`](lib/imagebuilder/isaacsim5.1/) | Isaac Sim 5.1.0 + Isaac Lab release/2.3.0 + DCV + ROS2 Jazzy |
 
 For details on launching Isaac Sim / Isaac Lab and ROS2 integration, see [docs/IsaacSim.md](docs/IsaacSim.md).
 
@@ -161,7 +160,7 @@ If you close the DCV client, the server-side session is preserved (open windows 
 
 | Parameter | Default | Description |
 |-----------|---------|-------------|
-| `ImageNames` | `["isaacsim6.0", "isaacsim5.1"]` | Array of image names to build |
+| `ImageNames` | `["isaacsim6.0"]` | Array of image names to build |
 | `VpcId` | `""` (create new) | Specify to use an existing VPC |
 | `DefaultInstanceType` | `g6e.4xlarge` | Default instance type for Launch Lambda |
 

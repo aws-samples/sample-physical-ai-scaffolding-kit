@@ -4,7 +4,7 @@
 
 EC2 Image Builder でカスタム AMI を作成し、Lambda 経由でワークステーションを起動する汎用基盤です。ディレクトリにコンポーネント YAML を配置するだけで独自の AMI を定義できます。
 
-同梱の `isaacsim6.0` / `isaacsim5.1` イメージ定義を使えば、NVIDIA Isaac Sim + DCV のワークステーションをすぐにデプロイできます。
+同梱の `isaacsim6.0` イメージ定義を使えば、NVIDIA Isaac Sim + DCV のワークステーションをすぐにデプロイできます。
 
 ## アーキテクチャ
 
@@ -34,7 +34,6 @@ EC2 Image Builder でカスタム AMI を作成し、Lambda 経由でワーク�
 | イメージ名 | 内容 |
 |-----------|------|
 | [`isaacsim6.0`](lib/imagebuilder/isaacsim6.0/) | Isaac Sim 6.0.1 + Isaac Lab v3.0.0-beta2.patch1 + DCV + ROS2 Jazzy |
-| [`isaacsim5.1`](lib/imagebuilder/isaacsim5.1/) | Isaac Sim 5.1.0 + Isaac Lab release/2.3.0 + DCV + ROS2 Jazzy |
 
 Isaac Sim / Isaac Lab の起動方法や ROS2 連携については [docs/IsaacSim.ja.md](docs/IsaacSim.ja.md) を参照してください。
 
@@ -161,7 +160,7 @@ DCV クライアントを閉じた場合でも、サーバー側のセッショ�
 
 | パラメータ | デフォルト | 説明 |
 |-----------|-----------|------|
-| `ImageNames` | `["isaacsim6.0", "isaacsim5.1"]` | ビルドするイメージ名の配列 |
+| `ImageNames` | `["isaacsim6.0"]` | ビルドするイメージ名の配列 |
 | `VpcId` | `""` (新規作成) | 既存 VPC を使う場合に指定 |
 | `DefaultInstanceType` | `g6e.4xlarge` | Launch Lambda のデフォルトインスタンスタイプ |
 
