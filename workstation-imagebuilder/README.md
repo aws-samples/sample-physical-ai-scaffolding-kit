@@ -4,7 +4,7 @@
 
 A generic infrastructure for building custom AMIs with EC2 Image Builder and launching workstations via Lambda. Define your own AMI by placing component YAMLs in a directory.
 
-The included `isaacsim6.0` image definition lets you deploy an NVIDIA Isaac Sim + DCV workstation out of the box.
+The included `isaacsim6.2` image definition lets you deploy an NVIDIA Isaac Sim + DCV workstation out of the box.
 
 ## Architecture
 
@@ -33,7 +33,7 @@ The included `isaacsim6.0` image definition lets you deploy an NVIDIA Isaac Sim 
 
 | Image Name | Contents |
 |-----------|----------|
-| [`isaacsim6.0`](lib/imagebuilder/isaacsim6.0/) | Isaac Sim 6.0.1 + Isaac Lab v3.0.0-beta2.patch1 + DCV + ROS2 Jazzy |
+| [`isaacsim6.2`](lib/imagebuilder/isaacsim6.2/) | Isaac Sim 6.2.0 + Isaac Lab v3.0.0 + DCV + ROS2 Jazzy |
 
 For details on launching Isaac Sim / Isaac Lab and ROS2 integration, see [docs/IsaacSim.md](docs/IsaacSim.md).
 
@@ -74,7 +74,7 @@ Invoke the Launch Lambda to start an instance:
 ```bash
 aws lambda invoke \
   --function-name <WorkstationEnv.LaunchFunctionName> \
-  --payload '{"imageName":"isaacsim6.0","instanceName":"my-workstation","instanceType":"g6e.4xlarge","diskSizeGb":100,"subnetId":"subnet-xxxxxxxx"}' \
+  --payload '{"imageName":"isaacsim6.2","instanceName":"my-workstation","instanceType":"g6e.4xlarge","diskSizeGb":100,"subnetId":"subnet-xxxxxxxx"}' \
   --cli-binary-format raw-in-base64-out \
   /dev/stdout
 ```
@@ -160,7 +160,7 @@ If you close the DCV client, the server-side session is preserved (open windows 
 
 | Parameter | Default | Description |
 |-----------|---------|-------------|
-| `ImageNames` | `["isaacsim6.0"]` | Array of image names to build |
+| `ImageNames` | `["isaacsim6.2"]` | Array of image names to build |
 | `VpcId` | `""` (create new) | Specify to use an existing VPC |
 | `DefaultInstanceType` | `g6e.4xlarge` | Default instance type for Launch Lambda |
 
@@ -215,7 +215,7 @@ Component YAMLs follow the [EC2 Image Builder component document format](https:/
 ```json
 {
   "config": {
-    "ImageNames": ["isaacsim6.0", "my-custom-image"]
+    "ImageNames": ["isaacsim6.2", "my-custom-image"]
   }
 }
 ```

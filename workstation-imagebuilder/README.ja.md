@@ -4,7 +4,7 @@
 
 EC2 Image Builder でカスタム AMI を作成し、Lambda 経由でワークステーションを起動する汎用基盤です。ディレクトリにコンポーネント YAML を配置するだけで独自の AMI を定義できます。
 
-同梱の `isaacsim6.0` イメージ定義を使えば、NVIDIA Isaac Sim + DCV のワークステーションをすぐにデプロイできます。
+同梱の `isaacsim6.2` イメージ定義を使えば、NVIDIA Isaac Sim + DCV のワークステーションをすぐにデプロイできます。
 
 ## アーキテクチャ
 
@@ -33,7 +33,7 @@ EC2 Image Builder でカスタム AMI を作成し、Lambda 経由でワーク�
 
 | イメージ名 | 内容 |
 |-----------|------|
-| [`isaacsim6.0`](lib/imagebuilder/isaacsim6.0/) | Isaac Sim 6.0.1 + Isaac Lab v3.0.0-beta2.patch1 + DCV + ROS2 Jazzy |
+| [`isaacsim6.2`](lib/imagebuilder/isaacsim6.2/) | Isaac Sim 6.2.0 + Isaac Lab v3.0.0 + DCV + ROS2 Jazzy |
 
 Isaac Sim / Isaac Lab の起動方法や ROS2 連携については [docs/IsaacSim.ja.md](docs/IsaacSim.ja.md) を参照してください。
 
@@ -74,7 +74,7 @@ Launch Lambda を呼び出してインスタンスを起動します:
 ```bash
 aws lambda invoke \
   --function-name <WorkstationEnv.LaunchFunctionName> \
-  --payload '{"imageName":"isaacsim6.0","instanceName":"my-workstation","instanceType":"g6e.4xlarge","diskSizeGb":100,"subnetId":"subnet-xxxxxxxx"}' \
+  --payload '{"imageName":"isaacsim6.2","instanceName":"my-workstation","instanceType":"g6e.4xlarge","diskSizeGb":100,"subnetId":"subnet-xxxxxxxx"}' \
   --cli-binary-format raw-in-base64-out \
   /dev/stdout
 ```
@@ -160,7 +160,7 @@ DCV クライアントを閉じた場合でも、サーバー側のセッショ�
 
 | パラメータ | デフォルト | 説明 |
 |-----------|-----------|------|
-| `ImageNames` | `["isaacsim6.0"]` | ビルドするイメージ名の配列 |
+| `ImageNames` | `["isaacsim6.2"]` | ビルドするイメージ名の配列 |
 | `VpcId` | `""` (新規作成) | 既存 VPC を使う場合に指定 |
 | `DefaultInstanceType` | `g6e.4xlarge` | Launch Lambda のデフォルトインスタンスタイプ |
 
@@ -215,7 +215,7 @@ lib/imagebuilder/my-custom-image/
 ```json
 {
   "config": {
-    "ImageNames": ["isaacsim6.0", "my-custom-image"]
+    "ImageNames": ["isaacsim6.2", "my-custom-image"]
   }
 }
 ```

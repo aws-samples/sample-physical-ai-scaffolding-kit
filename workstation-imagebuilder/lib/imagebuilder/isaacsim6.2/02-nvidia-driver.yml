@@ -4,10 +4,12 @@ schemaVersion: 1.0
 parameters:
   - DriverBranch:
       type: string
-      description: NVIDIA driver branch to install (e.g., 570, 560)
+      description: >-
+        NVIDIA driver branch to install (e.g., 580). Isaac Lab 3.x requires 580.65.06 or
+        newer on Linux because its default PyTorch build targets CUDA 13.0.
   - CudaVersion:
       type: string
-      description: CUDA toolkit version to install (e.g., 12-8, 12-6)
+      description: CUDA toolkit version to install (e.g., 13-0)
 phases:
   - name: build
     steps:

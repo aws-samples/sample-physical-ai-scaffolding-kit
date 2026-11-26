@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+### `workstation-imagebuilder`: イメージ定義を GA 構成に更新
+
+`isaacsim6.0` を `isaacsim6.2` にリネームし、Isaac Lab を beta から GA の `v3.0.0` に、
+Isaac Sim を `6.2.0` に上げました。イメージ名は Isaac Sim のバージョンに追従します。
+
+Isaac Lab 3.0 の要求に合わせて **NVIDIA ドライバを 580 系、CUDA Toolkit を 13.0 に
+上げています**（既定の PyTorch ビルドが CUDA 13.0 向けで、ドライバ `580.65.06` 以降が
+必要）。ドライバが対応する GPU を持つインスタンスタイプを選んでください。
+
+Isaac Lab 3.0 でタスク名から `-v0` が外れたため、ドキュメントのコマンド例も
+`Isaac-Ant-v0` から `Isaac-Ant` に変えています。
+
 ### セキュリティ: Isaac Lab 2.x を固定していたサンプルの削除
 
 `isaacsim-workstation` サンプルと、`workstation-imagebuilder` の `isaacsim5.1`

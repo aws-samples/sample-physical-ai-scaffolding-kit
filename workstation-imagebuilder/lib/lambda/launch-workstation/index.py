@@ -5,7 +5,7 @@ Starts an EC2 instance from the Image Builder AMI with minimal parameters.
 
 Input event:
 {
-  "imageName": "isaacsim6.0",    # required: image name (matches ImageNames in config)
+  "imageName": "isaacsim6.2",    # required: image name (matches ImageNames in config)
   "instanceName": "my-ws",       # required: instance name tag
   "instanceType": "g6e.4xlarge", # optional: override instance type
   "diskSizeGb": 512,             # optional: override root volume size (GiB)

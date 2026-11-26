@@ -4,9 +4,12 @@
 
 ## Included Image Definitions
 
-| Image Name | Isaac Sim | Isaac Lab | Python |
-|-----------|-----------|-----------|--------|
-| [`isaacsim6.0`](../lib/imagebuilder/isaacsim6.0/) | 6.0.1 | v3.0.0-beta2.patch1 | 3.12 |
+| Image Name | Isaac Sim | Isaac Lab | Python | NVIDIA driver | CUDA |
+|-----------|-----------|-----------|--------|---------------|------|
+| [`isaacsim6.2`](../lib/imagebuilder/isaacsim6.2/) | 6.2.0 | v3.0.0 | 3.12 | 580 | 13.0 |
+
+Isaac Lab 3.x requires NVIDIA driver `580.65.06` or newer, because its default PyTorch build
+targets CUDA 13.0. Pick an instance type with a GPU that the driver supports.
 
 ### Included in the AMI
 
@@ -41,8 +44,18 @@ cd ~/IsaacLab
 python scripts/tutorials/00_sim/create_empty.py --viz kit
 
 # Reinforcement learning: Ant locomotion training
-./isaaclab.sh train --rl_library rsl_rl --task Isaac-Ant-v0 --viz kit
+isaaclab train --rl_library rsl_rl --task Isaac-Ant --viz kit
+
+# List the registered tasks and the backends each one supports
+isaaclab train --help
 ```
+
+Isaac Lab 3.0 dropped the `-v0` suffix from task names, so `Isaac-Ant-v0` is now `Isaac-Ant`.
+Tasks run on the Newton physics backend by default; pass `physics=isaacsim_physx` to use the
+Isaac Sim PhysX backend instead.
+
+Use the `isaaclab` command rather than `./isaaclab.sh`, which is deprecated and will be
+removed in Isaac Lab 3.1.
 
 ## ROS2 Integration
 
