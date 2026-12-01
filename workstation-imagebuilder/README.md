@@ -87,7 +87,7 @@ aws lambda invoke \
 | `instanceName` | Yes | — | Instance Name tag |
 | `instanceType` | No | `g6e.4xlarge` | Instance type |
 | `diskSizeGb` | No | AMI default | Root volume size (GiB). Overrides the AMI default when specified |
-| `subnetId` | No | auto-selected | Subnet to launch in |
+| `subnetId` | No | auto-selected | Launch here only. Omit it to try every subnet whose AZ offers the instance type until one has capacity |
 
 #### Launch Lambda Response
 

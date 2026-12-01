@@ -9,8 +9,11 @@ Input event:
   "instanceName": "my-ws",       # required: instance name tag
   "instanceType": "g6e.4xlarge", # optional: override instance type
   "diskSizeGb": 512,             # optional: override root volume size (GiB)
-  "subnetId": "subnet-xxx"       # optional: specific subnet to launch in
+  "subnetId": "subnet-xxx"       # optional: launch here only, no AZ fallback
 }
+
+Without subnetId, every subnet whose AZ offers the instance type is tried in
+turn until one has capacity.
 
 Returns:
 {
@@ -24,13 +27,25 @@ Returns:
 import os
 
 import boto3
+from botocore.exceptions import ClientError
 
 ec2 = boto3.client("ec2")
 ssm = boto3.client("ssm")
 
+# Capacity is per-AZ, so another subnet may still have room. Everything else --
+# vCPU quotas, IAM denials, a bad AMI or subnet -- is regional or account-wide:
+# walking the remaining AZs would repeat the same failure and bury the real
+# cause behind the last AZ's message.
+RETRY_IN_NEXT_AZ = frozenset({"InsufficientInstanceCapacity", "Unsupported"})
 
-def find_subnet_for_instance_type(subnet_ids, instance_type):
-    """Find a subnet whose AZ supports the given instance type."""
+
+def find_subnets_for_instance_type(subnet_ids, instance_type):
+    """Return one subnet per AZ that offers the instance type, ordered by AZ name.
+
+    Sorted rather than in set-iteration order so that two identical invocations
+    attempt the same AZs in the same sequence. An unordered walk made launches
+    succeed or fail depending on which AZ happened to come out first.
+    """
     subnets_response = ec2.describe_subnets(SubnetIds=subnet_ids)
     subnets_by_az = {}
     for subnet in subnets_response["Subnets"]:
@@ -46,15 +61,50 @@ def find_subnet_for_instance_type(subnet_ids, instance_type):
     )
 
     available_azs = {o["Location"] for o in offerings_response["InstanceTypeOfferings"]}
+    usable_azs = sorted(available_azs & subnets_by_az.keys())
 
-    for az in available_azs:
-        if az in subnets_by_az:
-            return subnets_by_az[az][0]
+    if not usable_azs:
+        raise ValueError(
+            f"Instance type {instance_type} is not available in any of the "
+            f"configured subnets. Available AZs for this instance type: "
+            f"{sorted(available_azs)}, configured AZs: {sorted(subnets_by_az.keys())}"
+        )
 
-    raise ValueError(
-        f"Instance type {instance_type} is not available in any of the "
-        f"configured subnets. Available AZs for this instance type: "
-        f"{sorted(available_azs)}, configured AZs: {sorted(subnets_by_az.keys())}"
+    return [subnets_by_az[az][0] for az in usable_azs]
+
+
+def run_instance_in_first_available_subnet(subnet_ids, run_kwargs, security_group_id):
+    """Launch in the first subnet with capacity. Returns (response, subnet_id)."""
+    capacity_errors = []
+
+    for subnet_id in subnet_ids:
+        attempt_kwargs = {
+            **run_kwargs,
+            "NetworkInterfaces": [
+                {
+                    "DeviceIndex": 0,
+                    "SubnetId": subnet_id,
+                    "Groups": [security_group_id],
+                    "AssociatePublicIpAddress": True,
+                }
+            ],
+        }
+        try:
+            return ec2.run_instances(**attempt_kwargs), subnet_id
+        except ClientError as error:
+            error_info = error.response.get("Error", {})
+            code = error_info.get("Code", "")
+            if code not in RETRY_IN_NEXT_AZ:
+                raise
+            print(f"{subnet_id}: {code}. Trying the next subnet.")
+            capacity_errors.append(f"  {subnet_id}: {error_info.get('Message', code)}")
+
+    attempted = ", ".join(subnet_ids)
+    raise RuntimeError(
+        f"No capacity for {run_kwargs['InstanceType']} in any subnet whose AZ "
+        f"offers it (tried {attempted}). Retry later, choose a different "
+        f"instanceType, or pass subnetId to target one subnet.\n"
+        + "\n".join(capacity_errors)
     )
 
 
@@ -95,8 +145,14 @@ def handler(event, context):
     region = os.environ["AWS_REGION"]
     vpc_subnet_ids = os.environ["VPC_SUBNET_IDS"].split(",")
 
-    if not subnet_id:
-        subnet_id = find_subnet_for_instance_type(vpc_subnet_ids, instance_type)
+    if subnet_id:
+        # An explicit subnet is a deliberate choice -- launching somewhere else
+        # would put the instance in an AZ the caller did not ask for.
+        candidate_subnets = [subnet_id]
+    else:
+        candidate_subnets = find_subnets_for_instance_type(
+            vpc_subnet_ids, instance_type
+        )
 
     # UserData script to mount S3 Files
     userdata = f"""#!/bin/bash
@@ -140,14 +196,6 @@ echo "Bootstrap complete."
         "InstanceType": instance_type,
         "MinCount": 1,
         "MaxCount": 1,
-        "NetworkInterfaces": [
-            {
-                "DeviceIndex": 0,
-                "SubnetId": subnet_id,
-                "Groups": [security_group_id],
-                "AssociatePublicIpAddress": True,
-            }
-        ],
         "IamInstanceProfile": {"Arn": instance_profile_arn},
         "UserData": userdata,
         "TagSpecifications": [
@@ -174,7 +222,9 @@ echo "Bootstrap complete."
             }
         ]
 
-    run_response = ec2.run_instances(**run_kwargs)
+    run_response, subnet_id = run_instance_in_first_available_subnet(
+        candidate_subnets, run_kwargs, security_group_id
+    )
 
     instance_id = run_response["Instances"][0]["InstanceId"]
 

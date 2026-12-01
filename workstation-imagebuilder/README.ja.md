@@ -87,7 +87,7 @@ aws lambda invoke \
 | `instanceName` | Yes | — | インスタンスの Name タグ |
 | `instanceType` | No | `g6e.4xlarge` | インスタンスタイプ |
 | `diskSizeGb` | No | AMI のデフォルト値 | ルートボリュームサイズ (GiB)。指定時は AMI のデフォルトを上書き |
-| `subnetId` | No | 自動選択 | 起動するサブネット |
+| `subnetId` | No | 自動選択 | ここだけで起動する。省略すると、そのインスタンスタイプを提供する AZ のサブネットを順に試し、空きがあるものを使う |
 
 #### Launch Lambda レスポンス
 
