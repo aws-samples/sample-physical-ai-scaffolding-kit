@@ -9,7 +9,18 @@
 | [`isaacsim6.2`](../lib/imagebuilder/isaacsim6.2/) | 6.2.0 | v3.0.0 | 3.12 | 580 | 13.0 |
 
 Isaac Lab 3.x requires NVIDIA driver `580.65.06` or newer, because its default PyTorch build
-targets CUDA 13.0. Pick an instance type with a GPU that the driver supports.
+targets CUDA 13.0.
+
+### Supported instance types
+
+The image installs the **open** GPU kernel module (`nvidia-open-580`), which NVIDIA supports on
+Turing and later GPUs. That covers every current GPU instance family: `g5` (A10G), `g6` (L4),
+`g6e` (L40S) and `g7` (RTX PRO Blackwell). Pre-Turing families such as `p3` (V100) and `g3`
+(M60) are not supported.
+
+The proprietary kernel module is deliberately not used. NVIDIA supports it only up to Blackwell,
+so it cannot load on `g7`. The build fails during driver verification if the proprietary flavor
+is ever installed instead.
 
 ### Included in the AMI
 

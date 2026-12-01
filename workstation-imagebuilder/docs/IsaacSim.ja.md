@@ -9,7 +9,18 @@
 | [`isaacsim6.2`](../lib/imagebuilder/isaacsim6.2/) | 6.2.0 | v3.0.0 | 3.12 | 580 | 13.0 |
 
 Isaac Lab 3.x は NVIDIA ドライバ `580.65.06` 以降を要求します。既定の PyTorch ビルドが
-CUDA 13.0 向けのためです。ドライバが対応する GPU を持つインスタンスタイプを選んでください。
+CUDA 13.0 向けのためです。
+
+### 対応インスタンスタイプ
+
+このイメージは **open** 版の GPU カーネルモジュール（`nvidia-open-580`）を入れます。NVIDIA が
+Turing 以降の GPU で対応しているもので、現行の GPU インスタンスファミリをすべて含みます
+（`g5` の A10G、`g6` の L4、`g6e` の L40S、`g7` の RTX PRO Blackwell）。Turing より前の
+`p3`（V100）や `g3`（M60）は対象外です。
+
+proprietary 版のカーネルモジュールは意図的に使っていません。NVIDIA の対応が Blackwell の
+手前までで、`g7` ではロードできないためです。万一 proprietary 版が入った場合は、ドライバの
+検証ステップでビルドが失敗します。
 
 ### AMI に含まれるもの
 

@@ -48,8 +48,19 @@ phases:
                 > /etc/apt/sources.list.d/cuda.list
 
               apt-get update -yq
+              # nvidia-open-* pulls the open GPU kernel module (nvidia-dkms-<branch>-open).
+              # cuda-drivers-* must not be used here: it lists the proprietary
+              # nvidia-driver-<branch> first among its alternatives, so apt resolves to the
+              # proprietary module. NVIDIA supports that flavor only "until Blackwell --
+              # Blackwell and later are only supported by the open kernel modules" (driver
+              # README, Supported Features). On a Blackwell instance such as g7 the module
+              # then fails to load and nvidia-smi exits non-zero after the reboot below,
+              # which aborts the build. The open flavor covers Turing and later, which
+              # includes every GPU family this image targets: g5 (A10G), g6 (L4),
+              # g6e (L40S) and g7 (RTX PRO Blackwell). Userspace is identical either way,
+              # including the Xorg driver that DCV needs.
               apt-get install -yq --no-install-recommends \
-                "cuda-drivers-${DRIVER_BRANCH}" \
+                "nvidia-open-${DRIVER_BRANCH}" \
                 "cuda-toolkit-${CUDA_VERSION}"
 
               echo "NVIDIA driver ${DRIVER_BRANCH} installation complete. Rebooting..."
@@ -63,6 +74,11 @@ phases:
               set -euo pipefail
               echo "Verifying NVIDIA driver after reboot..."
               dkms status | grep nvidia
+              # The open module reports "Dual MIT/GPL"; the proprietary one reports "NVIDIA".
+              # Fail here rather than ship an AMI that cannot drive a Blackwell GPU, which
+              # would only surface as nvidia-smi exiting non-zero on the workstation.
+              modinfo nvidia | grep -E "^license:" | grep -q "Dual MIT/GPL"
+              echo "Open GPU kernel module confirmed."
               nvidia-smi
   - name: validate
     steps:
