@@ -190,7 +190,7 @@ mkdir lib/imagebuilder/my-custom-image
 | フィールド | 説明 |
 |-----------|------|
 | `baseImage` | EC2 Image Builder のベースイメージ名 |
-| `buildInstanceType` | AMI ビルド時のインスタンスタイプ（GPU が必要なら `g6e.4xlarge` 等） |
+| `buildInstanceType` | AMI ビルド時のインスタンスタイプ。配列も指定できる（GPU が必要なら `g6e.4xlarge` 等）。配列の場合 Image Builder が順に試すので、1 つが在庫切れでもビルドが通る。どれでビルドしても AMI の中身は同じ |
 | `diskSizeGb` | ルートボリュームサイズ (GiB) |
 | `parameters` | コンポーネントに渡すパラメータ（キーはファイル名） |
 

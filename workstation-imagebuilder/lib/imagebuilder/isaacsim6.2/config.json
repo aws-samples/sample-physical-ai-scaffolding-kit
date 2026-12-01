@@ -1,6 +1,6 @@
 {
   "baseImage": "ubuntu-server-24-lts-x86",
-  "buildInstanceType": "g6e.4xlarge",
+  "buildInstanceType": ["g6e.4xlarge", "g6.4xlarge", "g5.4xlarge"],
   "diskSizeGb": 100,
   "parameters": {
     "02-nvidia-driver.yml": {

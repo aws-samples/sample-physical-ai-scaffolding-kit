@@ -190,7 +190,7 @@ mkdir lib/imagebuilder/my-custom-image
 | Field | Description |
 |-------|-------------|
 | `baseImage` | EC2 Image Builder base image name |
-| `buildInstanceType` | Instance type for AMI builds (use `g6e.4xlarge` etc. if GPU required) |
+| `buildInstanceType` | Instance type for AMI builds, or a list of candidates (use `g6e.4xlarge` etc. if GPU required). Image Builder tries a list in order, so the build survives one type being out of capacity. The AMI does not depend on which candidate ran it |
 | `diskSizeGb` | Root volume size (GiB) |
 | `parameters` | Parameters to pass to components (keyed by filename) |
 
