@@ -67,6 +67,29 @@ Isaac Lab 3.0 でタスク名から `-v0` が外れました（`Isaac-Ant-v0` �
 
 `./isaaclab.sh` は非推奨で Isaac Lab 3.1 で削除されるため、`isaaclab` コマンドを使ってください。
 
+## Isaac Lab の更新手順
+
+[`lib/imagebuilder/isaacsim6.2/config.json`](../lib/imagebuilder/isaacsim6.2/config.json) の
+`IsaacLabBranch` を変えたら、同じファイルの他の 4 つの固定値も合わせてください。**自動では
+追従しません。** 食い違っても、ビルドを流すまで気づけません。
+
+Isaac Lab は外部依存のバージョンをルート `pyproject.toml` の `[tool.isaaclab.versions]` に
+まとめています。ここが単一の正なので、転記元はこのセクションです。
+
+| `config.json` のキー | 新しい値の参照先 |
+|---|---|
+| `IsaacSimVersion` | `[tool.isaaclab.versions]` の `isaacsim`（末尾の `.0` はレシピ側で付けるので落とす） |
+| `TorchVersion` | 同じセクションの `torch` |
+| `TorchvisionVersion` | 同じセクションの `torchvision` |
+| `TorchCudaBackend` | 対象ブランチの `docs/source/isaaclab/installation.rst` が選ぶ CUDA ビルド（v3.0.0 では `cu130`） |
+| `DriverBranch` / `CudaVersion` | 同じインストール手順に書かれたドライバと CUDA の下限 |
+
+`PythonVersion` は、その `pyproject.toml` の `requires-python` を満たす値にしてください。
+
+Isaac Lab 3.1 では `isaaclab.sh` が削除されます。
+[`05-isaac-sim.yml`](../lib/imagebuilder/isaacsim6.2/05-isaac-sim.yml) がチェックアウトの
+インストールに使っているので、3.1 に上げるときは `uv sync` への置き換えが必要です。
+
 ## ROS2 との連携
 
 ```bash

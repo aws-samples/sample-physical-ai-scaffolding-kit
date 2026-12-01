@@ -68,6 +68,30 @@ Isaac Sim PhysX backend instead.
 Use the `isaaclab` command rather than `./isaaclab.sh`, which is deprecated and will be
 removed in Isaac Lab 3.1.
 
+## Updating Isaac Lab
+
+Change `IsaacLabBranch` in
+[`lib/imagebuilder/isaacsim6.2/config.json`](../lib/imagebuilder/isaacsim6.2/config.json), then
+bring four other pins in that file along with it. None of them update automatically, and a
+mismatch is not caught until the build runs.
+
+Isaac Lab keeps its externally-pinned versions in `[tool.isaaclab.versions]` of the root
+`pyproject.toml`, which is the single source of truth to copy from:
+
+| `config.json` key | Read the new value from |
+|---|---|
+| `IsaacSimVersion` | `isaacsim` in `[tool.isaaclab.versions]` (drop the trailing `.0`, which the recipe appends) |
+| `TorchVersion` | `torch` in the same section |
+| `TorchvisionVersion` | `torchvision` in the same section |
+| `TorchCudaBackend` | The CUDA build the branch's `docs/source/isaaclab/installation.rst` selects (`cu130` for v3.0.0) |
+| `DriverBranch` / `CudaVersion` | The driver and CUDA minimums in that same installation page |
+
+`PythonVersion` must satisfy `requires-python` in that `pyproject.toml`.
+
+Isaac Lab 3.1 removes `isaaclab.sh`, which
+[`05-isaac-sim.yml`](../lib/imagebuilder/isaacsim6.2/05-isaac-sim.yml) uses to install the
+checkout. Moving to 3.1 means replacing that call with `uv sync`.
+
 ## ROS2 Integration
 
 ```bash
