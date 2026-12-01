@@ -61,7 +61,18 @@ This deploys:
 
 ### 2. Build AMI
 
-Image Builder pipelines run automatically on first deploy and when components change. AMI builds take 30-60 minutes.
+Image Builder pipelines run automatically on first deploy and when something that changes AMI
+content changes: a component, `baseImage`, `diskSizeGb` or `parameters`. AMI builds take 30-60
+minutes.
+
+Editing only `buildInstanceType` does **not** start a build, because it picks the machine that
+runs the build rather than anything inside the AMI. Deploy updates the instance type list, then
+start the pipeline yourself:
+
+```bash
+aws imagebuilder start-image-pipeline-execution \
+  --image-pipeline-arn <ImageBuilder.<image-name>-PipelineArn>
+```
 
 After build completes, the AMI ID is stored in SSM Parameter Store (`/workstation-imagebuilder/ami-id/<image-name>`) automatically.
 

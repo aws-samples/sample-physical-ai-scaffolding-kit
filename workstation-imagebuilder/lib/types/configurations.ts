@@ -3,9 +3,13 @@ export type ImageConfig = {
   /**
    * Instance type that runs the build, or a list of candidates. Image Builder
    * tries them in order, so a list lets a build survive one type being out of
-   * capacity. Every candidate must have a GPU the driver component supports,
-   * because the build verifies it with nvidia-smi. The resulting AMI does not
-   * depend on which candidate ran it.
+   * capacity. The resulting AMI does not depend on which candidate ran it, so
+   * order the list by cost and put last resorts at the end.
+   *
+   * For a GPU image every candidate needs a GPU the driver component supports
+   * (Turing or newer for the open kernel module), because the build runs
+   * nvidia-smi, and at least 32 GiB of RAM for the Isaac Sim install and its
+   * headless startup check.
    */
   readonly buildInstanceType: string | readonly string[];
   readonly diskSizeGb: number;

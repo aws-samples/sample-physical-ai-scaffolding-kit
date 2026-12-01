@@ -61,7 +61,14 @@ npx cdk deploy --all --require-approval never
 
 ### 2. AMI のビルド
 
-初回デプロイ時およびコンポーネント変更時に Image Builder パイプラインが自動実行されます。AMI ビルドには 30〜60 分程度かかります。
+初回デプロイ時と、AMI の中身が変わる変更（コンポーネント、`baseImage`、`diskSizeGb`、`parameters`）をしたときに、Image Builder パイプラインが自動実行されます。AMI ビルドには 30〜60 分程度かかります。
+
+`buildInstanceType` だけを変えた場合は**ビルドが走りません。** ビルドを実行するマシンを選ぶ設定で、AMI の中身には影響しないためです。デプロイでインスタンスタイプの一覧は更新されるので、パイプラインは自分で開始してください。
+
+```bash
+aws imagebuilder start-image-pipeline-execution \
+  --image-pipeline-arn <ImageBuilder.<image-name>-PipelineArn>
+```
 
 ビルド完了後、AMI ID は SSM Parameter Store (`/workstation-imagebuilder/ami-id/<image-name>`) に自動登録されます。手動操作は不要です。
 
