@@ -118,8 +118,22 @@ export class ImagePipelineConstruct extends Construct {
       ],
     });
 
+    // A single instance type leaves Image Builder nothing to try when that type
+    // is out of capacity in the region, which fails the whole build at
+    // LaunchBuildInstance before any component runs.
+    const buildInstanceTypes = Array.isArray(imageConfig.buildInstanceType)
+      ? imageConfig.buildInstanceType
+      : [imageConfig.buildInstanceType];
+
+    if (buildInstanceTypes.length === 0) {
+      throw new Error(
+        `buildInstanceType for image "${imageName}" is an empty list. ` +
+          `Name at least one instance type.`,
+      );
+    }
+
     const infraConfig = new InfrastructureConfiguration(this, "InfraConfig", {
-      instanceTypes: [new ec2.InstanceType(imageConfig.buildInstanceType)],
+      instanceTypes: buildInstanceTypes.map((t) => new ec2.InstanceType(t)),
       terminateInstanceOnFailure: true,
     });
 
@@ -267,7 +281,16 @@ export class ImagePipelineConstruct extends Construct {
         }
       }
     }
-    hash.update(JSON.stringify(imageConfig));
+    // Only the settings that change what lands in the AMI. buildInstanceType
+    // picks the machine that runs the build, so including it would force a
+    // 30-60 minute rebuild just to add a capacity fallback to the list.
+    hash.update(
+      JSON.stringify({
+        baseImage: imageConfig.baseImage,
+        diskSizeGb: imageConfig.diskSizeGb,
+        parameters: imageConfig.parameters,
+      }),
+    );
     return hash.digest("hex").slice(0, 16);
   }
 }

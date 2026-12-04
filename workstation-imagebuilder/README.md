@@ -61,7 +61,18 @@ This deploys:
 
 ### 2. Build AMI
 
-Image Builder pipelines run automatically on first deploy and when components change. AMI builds take 30-60 minutes.
+Image Builder pipelines run automatically on first deploy and when something that changes AMI
+content changes: a component, `baseImage`, `diskSizeGb` or `parameters`. AMI builds take 30-60
+minutes.
+
+Editing only `buildInstanceType` does **not** start a build, because it picks the machine that
+runs the build rather than anything inside the AMI. Deploy updates the instance type list, then
+start the pipeline yourself:
+
+```bash
+aws imagebuilder start-image-pipeline-execution \
+  --image-pipeline-arn <ImageBuilder.<image-name>-PipelineArn>
+```
 
 After build completes, the AMI ID is stored in SSM Parameter Store (`/workstation-imagebuilder/ami-id/<image-name>`) automatically.
 
@@ -87,7 +98,7 @@ aws lambda invoke \
 | `instanceName` | Yes | — | Instance Name tag |
 | `instanceType` | No | `g6e.4xlarge` | Instance type |
 | `diskSizeGb` | No | AMI default | Root volume size (GiB). Overrides the AMI default when specified |
-| `subnetId` | No | auto-selected | Subnet to launch in |
+| `subnetId` | No | auto-selected | Launch here only. Omit it to try every subnet whose AZ offers the instance type until one has capacity |
 
 #### Launch Lambda Response
 
@@ -191,7 +202,7 @@ mkdir lib/imagebuilder/my-custom-image
 | Field | Description |
 |-------|-------------|
 | `baseImage` | EC2 Image Builder base image name |
-| `buildInstanceType` | Instance type for AMI builds (use `g6e.4xlarge` etc. if GPU required) |
+| `buildInstanceType` | Instance type for AMI builds, or a list of candidates (use `g6e.4xlarge` etc. if GPU required). Image Builder tries a list in order, so the build survives one type being out of capacity. The AMI does not depend on which candidate ran it |
 | `diskSizeGb` | Root volume size (GiB) |
 | `parameters` | Parameters to pass to components (keyed by filename) |
 
