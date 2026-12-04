@@ -106,6 +106,9 @@
       "DefaultInstanceType": "g6e.4xlarge",
       "ImageNames": [
         "isaacsim6.2"
+      ],
+      "AllowedIpv4Cidrs": [
+        "0.0.0.0/0"
       ]
     }
   }
