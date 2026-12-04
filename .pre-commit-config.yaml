@@ -1,7 +1,7 @@
 # Pre-commit hooks for physai/.
 #
 # Scope: hooks here run only on files under `physai/`. Sibling sub-projects
-# (`hyperpod/`, `samples/`, `isaacsim-workstation/`) are excluded.
+# (`hyperpod/`, `samples/`, `workstation-imagebuilder/`) are excluded.
 #
 # Stages:
 # - `pre-commit` for fast checks (~seconds total). Fires on every `git commit`.

@@ -4,13 +4,22 @@ schemaVersion: 1.0
 parameters:
   - IsaacSimVersion:
       type: string
-      description: Isaac Sim version to install (e.g., 6.0.1 or 5.1.0)
+      description: Isaac Sim version to install, without the trailing build segment (e.g., 6.2.0)
   - PythonVersion:
       type: string
-      description: Python version for the conda environment (e.g., 3.12 or 3.11)
+      description: Python version for the conda environment (Isaac Lab 3.x requires 3.12)
   - IsaacLabBranch:
       type: string
-      description: IsaacLab git branch or tag (e.g., v3.0.0-beta2.patch1 or v2.3.2)
+      description: IsaacLab git branch or tag (e.g., v3.0.0)
+  - TorchVersion:
+      type: string
+      description: PyTorch version, must match [tool.isaaclab.versions] in IsaacLabBranch (e.g., 2.11.0)
+  - TorchvisionVersion:
+      type: string
+      description: torchvision version, must match [tool.isaaclab.versions] in IsaacLabBranch (e.g., 0.26.0)
+  - TorchCudaBackend:
+      type: string
+      description: PyTorch CUDA wheel index to install from (e.g., cu130)
 phases:
   - name: build
     steps:
@@ -35,6 +44,9 @@ phases:
               ISAACSIM_VERSION="{{ IsaacSimVersion }}"
               PYTHON_VERSION="{{ PythonVersion }}"
               ISAACLAB_BRANCH="{{ IsaacLabBranch }}"
+              TORCH_VERSION="{{ TorchVersion }}"
+              TORCHVISION_VERSION="{{ TorchvisionVersion }}"
+              TORCH_CUDA_BACKEND="{{ TorchCudaBackend }}"
               ISAACLAB_DIR="/home/ubuntu/IsaacLab"
 
               # Install Miniconda
@@ -69,33 +81,40 @@ phases:
                 pip install --upgrade pip
                 pip install 'setuptools<82.0.0' wheel
 
+                # Isaac Sim is an optional extra of Isaac Lab 3.x, so the installer below
+                # leaves it alone. Installing it here keeps IsaacSimVersion in config.json
+                # authoritative instead of inheriting whatever Isaac Lab happens to pin.
                 pip install 'isaacsim[all,extscache]==${ISAACSIM_VERSION}.0' \
                   --extra-index-url https://pypi.nvidia.com
 
-                # Install Isaac Lab extensions directly (bypass isaaclab.sh to preserve isaacsim packages)
+                # Isaac Lab pins the PyTorch version but selects the CUDA build through
+                # [tool.uv] in its pyproject.toml, which pip does not read. Without this the
+                # default PyPI build lands instead and GPU training falls back to the wrong
+                # CUDA runtime.
+                pip install 'torch==${TORCH_VERSION}' 'torchvision==${TORCHVISION_VERSION}' \
+                  --index-url https://download.pytorch.org/whl/${TORCH_CUDA_BACKEND}
+
+                # In Isaac Lab 3.x the checkout root is a uv workspace: every
+                # source/isaaclab_* pyproject.toml declares 'dependencies = []' and the real
+                # dependency list lives in the root [project].dependencies. Installing the
+                # directories one by one (as the 2.x recipe did) therefore registers the
+                # packages without anything they need. isaaclab.sh reads that root list.
+                #
+                # isaaclab.sh is deprecated and goes away in Isaac Lab 3.1. Replace this with
+                # 'uv sync' when moving to 3.1; see the installation docs in
+                # docs/source/isaaclab/installation.rst of the pinned branch.
+                #
+                # '-i' always installs the core packages. The selectors add the RL library and
+                # visualizer that docs/IsaacSim.md tells users to run.
                 cd ${ISAACLAB_DIR}
-                for ext_dir in source/isaaclab source/isaaclab_ppisp source/isaaclab_assets \
-                  source/isaaclab_contrib source/isaaclab_experimental source/isaaclab_newton \
-                  source/isaaclab_ov source/isaaclab_ovphysx source/isaaclab_physx \
-                  source/isaaclab_tasks source/isaaclab_tasks_experimental \
-                  source/isaaclab_visualizers; do
-                  if [[ -d \"\${ext_dir}\" ]]; then
-                    pip install -e \"\${ext_dir}\" --no-build-isolation
-                  fi
-                done
-                if [[ -d source/isaaclab_rl ]]; then
-                  pip install -e 'source/isaaclab_rl[all]'
-                fi
-                if [[ -d source/isaaclab_mimic ]]; then
-                  pip install -e source/isaaclab_mimic --no-build-isolation || true
-                fi
-                if [[ -d source/isaaclab_teleop ]]; then
-                  pip install -e source/isaaclab_teleop --no-build-isolation || true
-                fi
+                ./isaaclab.sh -i 'rl[rsl-rl],visualizer[kit]'
 
-                # Restore isaacsim packages that pip dependency resolution may have removed
+                # Re-assert both pins. pip resolves each install independently, so the Isaac
+                # Lab step can downgrade or uninstall wheels the earlier steps placed.
                 pip install 'isaacsim[all,extscache]==${ISAACSIM_VERSION}.0' \
                   --extra-index-url https://pypi.nvidia.com
+                pip install 'torch==${TORCH_VERSION}' 'torchvision==${TORCHVISION_VERSION}' \
+                  --index-url https://download.pytorch.org/whl/${TORCH_CUDA_BACKEND}
               "
 
               # Verify Isaac Lab was installed
@@ -104,6 +123,7 @@ phases:
                 conda activate env_isaaclab
                 python -c 'import isaaclab; print(\"isaaclab installed successfully\")'
                 python -c 'import isaaclab_physx; print(\"isaaclab_physx installed successfully\")'
+                python -c 'import isaaclab_newton; print(\"isaaclab_newton installed successfully\")'
               "
 
               # Clean up caches to reduce AMI size
@@ -134,6 +154,14 @@ phases:
                 export OMNI_KIT_ACCEPT_EULA=yes
                 pip show isaacsim | grep -E 'Name|Version'
                 python -c 'import isaaclab; print(\"isaaclab package found\")'
+
+                # The CUDA build carries a local version label (e.g. 2.11.0+cu130). A plain
+                # version means the default PyPI wheel replaced it and the image is wrong.
+                python -c '
+              import torch
+              print(\"torch\", torch.__version__)
+              assert \"+cu\" in torch.__version__, \"torch is not a CUDA build\"
+              '
 
                 # Verify Isaac Sim can resolve all extension dependencies (headless)
                 echo 'Verifying Isaac Sim extension resolution...'

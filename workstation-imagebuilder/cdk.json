@@ -105,8 +105,7 @@
       "VpcId": "",
       "DefaultInstanceType": "g6e.4xlarge",
       "ImageNames": [
-        "isaacsim6.0",
-        "isaacsim5.1"
+        "isaacsim6.2"
       ],
       "AllowedIpv4Cidrs": [
         "0.0.0.0/0"
