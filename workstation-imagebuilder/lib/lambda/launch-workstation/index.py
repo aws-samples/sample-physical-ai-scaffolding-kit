@@ -146,6 +146,13 @@ def handler(event, context):
     vpc_subnet_ids = os.environ["VPC_SUBNET_IDS"].split(",")
 
     if subnet_id:
+        # Reject a subnet outside the workstation VPC: the security group and the
+        # S3 Files mount target belong to it, so launching elsewhere would either
+        # fail late or place the instance outside the intended network.
+        if subnet_id not in vpc_subnet_ids:
+            raise ValueError(
+                f"Subnet {subnet_id} is not one of the workstation subnets: {vpc_subnet_ids}"
+            )
         # An explicit subnet is a deliberate choice -- launching somewhere else
         # would put the instance in an AZ the caller did not ask for.
         candidate_subnets = [subnet_id]
@@ -197,6 +204,7 @@ echo "Bootstrap complete."
         "MinCount": 1,
         "MaxCount": 1,
         "IamInstanceProfile": {"Arn": instance_profile_arn},
+        "MetadataOptions": {"HttpTokens": "required"},
         "UserData": userdata,
         "TagSpecifications": [
             {
